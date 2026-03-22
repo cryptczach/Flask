@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Home — Employee Portal{% endblock %}
+
+{% block content %}
+<h1>Welcome to the Employee Portal</h1>
+
+<div class="card">
+    <h2>Dashboard</h2>
+    <p>Total registered employees: <strong>{{ total }}</strong></p>
+    <br>
+    <a href="/employees" class="btn">View All Employees</a>
+</div>
+
+<!-- EXERCISE 4.2: Add a greeting based on time_of_day variable -->
+<!-- Pass time_of_day from app.py and display conditional message here -->
+
+{% endblock %}

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 1 — Calculator API (Solution)</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #1a1a2e;
+            display: flex; justify-content: center; align-items: flex-start;
+            min-height: 100vh; padding: 30px 20px; gap: 20px; flex-wrap: wrap;
+        }
+        .calc {
+            background: #16213e; border-radius: 16px; padding: 32px;
+            width: 100%; max-width: 420px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4); color: #e0e0e0;
+        }
+        h1 { font-size: 1.2rem; color: #e94560; margin-bottom: 6px; }
+        .tag { font-size: 0.78rem; color: #888; margin-bottom: 24px; }
+        .row { display: flex; gap: 10px; margin-bottom: 14px; }
+        input[type="number"] {
+            flex: 1; padding: 12px; background: #0f3460; border: 1px solid #1a4a7a;
+            color: white; border-radius: 8px; font-size: 1rem; text-align: center;
+        }
+        input[type="number"]:focus { outline: none; border-color: #e94560; }
+        .ops { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+        .op-btn {
+            padding: 12px; background: #0f3460; border: 2px solid transparent;
+            color: #e0e0e0; border-radius: 8px; font-size: 1.2rem; cursor: pointer;
+        }
+        .op-btn.selected { border-color: #e94560; color: #e94560; }
+        .btn-calc {
+            width: 100%; padding: 14px; background: #e94560; color: white;
+            border: none; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer;
+        }
+        .result {
+            margin-top: 20px; padding: 16px; background: #0f3460;
+            border-radius: 8px; text-align: center; min-height: 56px;
+        }
+        .expression { font-size: 0.85rem; color: #aaa; margin-bottom: 6px; }
+        .answer { font-size: 2rem; font-weight: 700; color: #e94560; }
+        .error-msg { color: #f39c12; }
+        .history-panel {
+            background: #16213e; border-radius: 16px; padding: 24px;
+            width: 100%; max-width: 280px; color: #e0e0e0;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+        .history-panel h2 { font-size: 0.9rem; color: #888; margin-bottom: 14px; }
+        .hist-item { padding: 8px 0; border-bottom: 1px solid #1a2a4a; font-size: 0.88rem; color: #aaa; }
+    </style>
+</head>
+<body>
+    <div class="calc">
+        <h1>Calculator API</h1>
+        <p class="tag">Lab 1 Solution — POST /api/calculate</p>
+        <div class="row">
+            <input type="number" id="num1" value="10">
+            <input type="number" id="num2" value="5">
+        </div>
+        <div class="ops">
+            <button class="op-btn selected" data-op="add"      onclick="selectOp(this)">+</button>
+            <button class="op-btn"          data-op="subtract" onclick="selectOp(this)">−</button>
+            <button class="op-btn"          data-op="multiply" onclick="selectOp(this)">×</button>
+            <button class="op-btn"          data-op="divide"   onclick="selectOp(this)">÷</button>
+        </div>
+        <button class="btn-calc" onclick="calculate()">Calculate</button>
+        <div class="result" id="result">
+            <p style="color:#555">Click Calculate</p>
+        </div>
+    </div>
+
+    <div class="history-panel">
+        <h2>Recent Calculations</h2>
+        <div id="history-list"><p style="color:#555; font-size:0.85rem">None yet.</p></div>
+    </div>
+
+    <script>
+        let selectedOp = 'add';
+
+        function selectOp(btn) {
+            document.querySelectorAll('.op-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            selectedOp = btn.dataset.op;
+        }
+
+        async function calculate() {
+            const num1 = parseFloat(document.getElementById('num1').value);
+            const num2 = parseFloat(document.getElementById('num2').value);
+            const resultDiv = document.getElementById('result');
+
+            if (isNaN(num1) || isNaN(num2)) {
+                resultDiv.innerHTML = '<p class="error-msg">Please enter valid numbers.</p>';
+                return;
+            }
+
+            const res  = await fetch('/api/calculate', {
+                method:  'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body:    JSON.stringify({ num1, num2, operation: selectedOp }),
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                resultDiv.innerHTML = `
+                    <p class="expression">${data.expression}</p>
+                    <p class="answer">${data.result}</p>`;
+                loadHistory();
+            } else {
+                resultDiv.innerHTML = `<p class="error-msg">⚠ ${data.error}</p>`;
+            }
+        }
+
+        async function loadHistory() {
+            const res  = await fetch('/api/history');
+            const data = await res.json();
+            const list = document.getElementById('history-list');
+            if (!data.history.length) { list.innerHTML = '<p style="color:#555; font-size:0.85rem">None yet.</p>'; return; }
+            list.innerHTML = data.history.map(h =>
+                `<div class="hist-item">${h.expression}</div>`
+            ).join('');
+        }
+    </script>
+</body>
+</html>

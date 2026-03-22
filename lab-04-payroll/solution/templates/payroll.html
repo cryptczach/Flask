@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payroll Calculator</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        h1 { text-align: center; margin-bottom: 0.25rem; color: #38bdf8; font-size: 1.8rem; }
+        .subtitle { text-align: center; color: #94a3b8; margin-bottom: 2rem; font-size: 0.9rem; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .card {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #334155;
+        }
+        .card h2 { font-size: 1rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1.2rem; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+        .form-group.full { grid-column: span 2; }
+        label { font-size: 0.85rem; color: #94a3b8; }
+        input {
+            padding: 0.6rem 0.85rem;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: #f1f5f9;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input:focus { border-color: #38bdf8; }
+        button {
+            width: 100%;
+            padding: 0.85rem;
+            background: #0284c7;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: background 0.2s;
+        }
+        button:hover { background: #0369a1; }
+        .result-card { display: none; }
+        .payslip-header {
+            text-align: center;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #334155;
+            margin-bottom: 1.2rem;
+        }
+        .payslip-header .employee-name { font-size: 1.3rem; font-weight: 700; color: #f1f5f9; }
+        .payslip-header .label { font-size: 0.8rem; color: #64748b; }
+        .payslip-section { margin-bottom: 1.2rem; }
+        .payslip-section h3 { font-size: 0.8rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.7rem; }
+        .payslip-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.35rem 0;
+            font-size: 0.9rem;
+            border-bottom: 1px dashed #1e293b;
+        }
+        .payslip-row .amount { font-variant-numeric: tabular-nums; }
+        .payslip-row.total {
+            font-weight: 700;
+            border-top: 1px solid #334155;
+            border-bottom: none;
+            margin-top: 0.4rem;
+            padding-top: 0.6rem;
+        }
+        .net-pay-box {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            border-radius: 10px;
+            padding: 1.2rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+        .net-pay-box .net-label { font-size: 0.85rem; color: #bae6fd; margin-bottom: 0.3rem; }
+        .net-pay-box .net-amount { font-size: 2rem; font-weight: 800; color: white; }
+        .error-box { color: #f87171; font-size: 0.9rem; background: #450a0a; padding: 0.8rem 1rem; border-radius: 8px; margin-top: 0.5rem; }
+
+        /* Visual breakdown bar */
+        .breakdown-bar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; margin: 1rem 0 0.5rem; }
+        .bar-net      { background: #0284c7; }
+        .bar-tax      { background: #f59e0b; }
+        .bar-ded      { background: #ef4444; }
+        .bar-legend   { display: flex; gap: 1.2rem; font-size: 0.78rem; color: #94a3b8; }
+        .legend-dot   { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Payroll Calculator</h1>
+        <p class="subtitle">Philippine-based salary deductions (SSS, PhilHealth, Pag-IBIG, Withholding Tax)</p>
+
+        <div class="card">
+            <h2>Employee Details</h2>
+            <form id="payrollForm">
+                <div class="form-grid">
+                    <div class="form-group full">
+                        <label>Employee Name</label>
+                        <input type="text" id="name" placeholder="e.g. Maria Santos" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Basic Monthly Salary (₱)</label>
+                        <input type="number" id="basic_salary" placeholder="e.g. 45000" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Monthly Allowances (₱)</label>
+                        <input type="number" id="allowances" placeholder="e.g. 3000" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Overtime Hours</label>
+                        <input type="number" id="overtime_hours" placeholder="e.g. 8" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Overtime Rate (multiplier)</label>
+                        <input type="number" id="overtime_rate" placeholder="e.g. 1.25" min="1" step="0.05" value="1.25">
+                    </div>
+                </div>
+                <button type="submit">Compute Payroll</button>
+            </form>
+            <div id="errorBox" class="error-box" style="display:none;"></div>
+        </div>
+
+        <div class="card result-card" id="resultCard">
+            <h2>Payslip</h2>
+            <div class="payslip-header">
+                <div class="label">Employee</div>
+                <div class="employee-name" id="slipName"></div>
+            </div>
+
+            <div class="payslip-section">
+                <h3>Earnings</h3>
+                <div class="payslip-row"><span>Basic Salary</span><span class="amount" id="slipBasic"></span></div>
+                <div class="payslip-row"><span>Allowances</span><span class="amount" id="slipAllowances"></span></div>
+                <div class="payslip-row"><span>Overtime Pay</span><span class="amount" id="slipOvertimePay"></span></div>
+                <div class="payslip-row total"><span>Gross Pay</span><span class="amount" id="slipGross"></span></div>
+            </div>
+
+            <div class="payslip-section">
+                <h3>Deductions</h3>
+                <div class="payslip-row"><span>SSS Contribution (4.5%)</span><span class="amount" id="slipSSS"></span></div>
+                <div class="payslip-row"><span>PhilHealth (2.5%)</span><span class="amount" id="slipPhilHealth"></span></div>
+                <div class="payslip-row"><span>Pag-IBIG / HDMF (2%)</span><span class="amount" id="slipPagibig"></span></div>
+                <div class="payslip-row"><span>Withholding Tax</span><span class="amount" id="slipTax"></span></div>
+                <div class="payslip-row total"><span>Total Deductions</span><span class="amount" id="slipTotalDed"></span></div>
+            </div>
+
+            <!-- Visual proportional bar -->
+            <div id="breakdownBar" class="breakdown-bar"></div>
+            <div class="bar-legend">
+                <span><span class="legend-dot" style="background:#0284c7;"></span>Net Pay</span>
+                <span><span class="legend-dot" style="background:#f59e0b;"></span>Withholding Tax</span>
+                <span><span class="legend-dot" style="background:#ef4444;"></span>Other Deductions</span>
+            </div>
+
+            <div class="net-pay-box">
+                <div class="net-label">NET PAY</div>
+                <div class="net-amount" id="slipNet"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const money = n => '₱' + parseFloat(n).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const setText = (id, val) => document.getElementById(id).textContent = val;
+
+        document.getElementById('payrollForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const errorBox = document.getElementById('errorBox');
+            errorBox.style.display = 'none';
+
+            // Read form values
+            const name           = document.getElementById('name').value.trim();
+            const basic_salary   = parseFloat(document.getElementById('basic_salary').value);
+            const allowances     = parseFloat(document.getElementById('allowances').value)     || 0;
+            const overtime_hours = parseFloat(document.getElementById('overtime_hours').value) || 0;
+            const overtime_rate  = parseFloat(document.getElementById('overtime_rate').value)  || 1.25;
+
+            // POST to /api/payroll
+            let res, data;
+            try {
+                res  = await fetch('/api/payroll', {
+                    method:  'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body:    JSON.stringify({ name, basic_salary, allowances, overtime_hours, overtime_rate }),
+                });
+                data = await res.json();
+            } catch {
+                errorBox.textContent = 'Network error — make sure the Flask server is running.';
+                errorBox.style.display = 'block';
+                return;
+            }
+
+            // Handle errors
+            if (!res.ok) {
+                errorBox.textContent = data.error || 'Something went wrong.';
+                errorBox.style.display = 'block';
+                return;
+            }
+
+            // Populate payslip fields
+            setText('slipName',       data.name);
+            setText('slipBasic',      money(data.breakdown.basic_salary));
+            setText('slipAllowances', money(data.breakdown.allowances));
+            setText('slipOvertimePay',money(data.breakdown.overtime_pay));
+            setText('slipGross',      money(data.gross_pay));
+            setText('slipSSS',        money(data.deductions.sss));
+            setText('slipPhilHealth', money(data.deductions.philhealth));
+            setText('slipPagibig',    money(data.deductions.pagibig));
+            setText('slipTax',        money(data.deductions.withholding_tax));
+            setText('slipTotalDed',   money(data.deductions.total));
+            setText('slipNet',        money(data.net_pay));
+
+            // Draw proportional bar
+            const gross      = data.gross_pay;
+            const tax        = data.deductions.withholding_tax;
+            const otherDed   = data.deductions.sss + data.deductions.philhealth + data.deductions.pagibig;
+            const net        = data.net_pay;
+            const barEl      = document.getElementById('breakdownBar');
+            barEl.innerHTML  = `
+                <div class="bar-net"  style="width:${(net/gross*100).toFixed(1)}%"></div>
+                <div class="bar-tax"  style="width:${(tax/gross*100).toFixed(1)}%"></div>
+                <div class="bar-ded"  style="width:${(otherDed/gross*100).toFixed(1)}%"></div>
+            `;
+
+            // Show result card
+            const card = document.getElementById('resultCard');
+            card.style.display = 'block';
+            card.scrollIntoView({ behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>

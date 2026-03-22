@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flask REST API Demo</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', sans-serif; background: #1e1e2e; color: #cdd6f4; min-height: 100vh; padding: 30px; }
+        h1 { font-size: 1.8rem; margin-bottom: 6px; color: #cba6f7; }
+        .subtitle { color: #a6adc8; margin-bottom: 30px; font-size: 0.9rem; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 1000px; }
+        .panel { background: #313244; border-radius: 10px; padding: 22px; }
+        .panel h2 { font-size: 1rem; color: #89b4fa; margin-bottom: 14px; border-bottom: 1px solid #45475a; padding-bottom: 8px; }
+        button {
+            padding: 9px 18px; border: none; border-radius: 6px; cursor: pointer;
+            font-weight: 600; font-size: 0.9rem; transition: opacity 0.15s;
+        }
+        button:hover { opacity: 0.8; }
+        .btn-blue   { background: #89b4fa; color: #1e1e2e; }
+        .btn-green  { background: #a6e3a1; color: #1e1e2e; }
+        .btn-red    { background: #f38ba8; color: #1e1e2e; }
+        .btn-yellow { background: #f9e2af; color: #1e1e2e; }
+        input, select {
+            background: #1e1e2e; border: 1px solid #45475a; color: #cdd6f4;
+            padding: 8px 10px; border-radius: 5px; width: 100%; margin-bottom: 10px; font-size: 0.9rem;
+        }
+        input:focus, select:focus { outline: none; border-color: #89b4fa; }
+        pre {
+            background: #181825; padding: 14px; border-radius: 8px;
+            font-size: 0.82rem; white-space: pre-wrap; max-height: 300px;
+            overflow-y: auto; margin-top: 14px; color: #a6e3a1;
+        }
+        .status { font-size: 0.78rem; color: #a6adc8; margin-top: 6px; }
+        .full-width { grid-column: 1 / -1; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #45475a; font-size: 0.88rem; }
+        th { color: #89b4fa; font-size: 0.8rem; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+    <h1>Flask REST API Demo</h1>
+    <p class="subtitle">Lesson 6 — Interact with the /api/employees endpoints using JavaScript fetch()</p>
+
+    <div class="grid">
+
+        <!-- GET ALL -->
+        <div class="panel">
+            <h2>GET /api/employees — Load All</h2>
+            <button class="btn-blue" onclick="loadAll()">Load Employees</button>
+            <div id="table-container"></div>
+            <p class="status" id="get-status"></p>
+        </div>
+
+        <!-- CREATE -->
+        <div class="panel">
+            <h2>POST /api/employees — Create New</h2>
+            <input type="text"   id="new-name"   placeholder="Full name">
+            <input type="text"   id="new-dept"   placeholder="Department">
+            <input type="number" id="new-salary" placeholder="Monthly Salary">
+            <button class="btn-green" onclick="createEmployee()">Create Employee</button>
+            <pre id="create-result">Response will appear here...</pre>
+        </div>
+
+        <!-- GET ONE -->
+        <div class="panel">
+            <h2>GET /api/employees/:id — Get One</h2>
+            <input type="number" id="get-id" placeholder="Employee ID">
+            <button class="btn-blue" onclick="getOne()">Get Employee</button>
+            <pre id="getone-result">Response will appear here...</pre>
+        </div>
+
+        <!-- DELETE -->
+        <div class="panel">
+            <h2>DELETE /api/employees/:id — Delete</h2>
+            <input type="number" id="delete-id" placeholder="Employee ID to delete">
+            <button class="btn-red" onclick="deleteEmployee()">Delete Employee</button>
+            <pre id="delete-result">Response will appear here...</pre>
+        </div>
+
+    </div>
+
+    <script>
+        // ── Helper: format JSON for display ──────────────────────────────────
+        function show(elementId, data, status) {
+            document.getElementById(elementId).textContent =
+                `HTTP ${status}\n\n` + JSON.stringify(data, null, 2);
+        }
+
+        // ── GET all employees ─────────────────────────────────────────────────
+        async function loadAll() {
+            const res  = await fetch('/api/employees');
+            const data = await res.json();
+
+            document.getElementById('get-status').textContent =
+                `HTTP ${res.status} — ${data.count} employee(s)`;
+
+            const container = document.getElementById('table-container');
+            if (!data.employees.length) {
+                container.innerHTML = '<p style="color:#f38ba8;margin-top:10px">No employees found.</p>';
+                return;
+            }
+            container.innerHTML = `
+                <table>
+                    <thead><tr><th>ID</th><th>Name</th><th>Dept</th><th>Salary</th></tr></thead>
+                    <tbody>
+                        ${data.employees.map(e => `
+                            <tr>
+                                <td>${e.id}</td>
+                                <td>${e.name}</td>
+                                <td>${e.department}</td>
+                                <td>₱${e.salary.toLocaleString()}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>`;
+        }
+
+        // ── POST create employee ──────────────────────────────────────────────
+        async function createEmployee() {
+            const body = {
+                name:       document.getElementById('new-name').value,
+                department: document.getElementById('new-dept').value,
+                salary:     parseFloat(document.getElementById('new-salary').value),
+            };
+            const res  = await fetch('/api/employees', {
+                method:  'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body:    JSON.stringify(body),
+            });
+            const data = await res.json();
+            show('create-result', data, res.status);
+        }
+
+        // ── GET one employee ──────────────────────────────────────────────────
+        async function getOne() {
+            const id   = document.getElementById('get-id').value;
+            const res  = await fetch(`/api/employees/${id}`);
+            const data = await res.json();
+            show('getone-result', data, res.status);
+        }
+
+        // ── DELETE employee ───────────────────────────────────────────────────
+        async function deleteEmployee() {
+            const id   = document.getElementById('delete-id').value;
+            const res  = await fetch(`/api/employees/${id}`, { method: 'DELETE' });
+            const data = await res.json();
+            show('delete-result', data, res.status);
+        }
+    </script>
+</body>
+</html>

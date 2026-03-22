@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management System</title>
+    <style>
+        /* ── Reset & base ─────────────────────────────────────── */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            min-height: 100vh;
+        }
+
+        /* ── Header ───────────────────────────────────────────── */
+        header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 20px 32px;
+        }
+        header h1 { font-size: 1.6rem; }
+        header p  { font-size: 0.9rem; opacity: 0.8; margin-top: 4px; }
+
+        /* ── Layout ───────────────────────────────────────────── */
+        .layout {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 24px;
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 24px;
+        }
+        @media (max-width: 760px) {
+            .layout { grid-template-columns: 1fr; }
+        }
+
+        /* ── Cards ────────────────────────────────────────────── */
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 26px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        .card h2 {
+            font-size: 1.1rem;
+            color: #2c3e50;
+            margin-bottom: 18px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f2f5;
+        }
+
+        /* ── Form ─────────────────────────────────────────────── */
+        .form-group { margin-bottom: 14px; }
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 5px;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid #dce1e7;
+            border-radius: 6px;
+            font-size: 0.92rem;
+            transition: border-color 0.2s;
+            background: white;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52,152,219,0.12);
+        }
+        input.invalid, select.invalid {
+            border-color: #e74c3c;
+        }
+        .field-error {
+            color: #e74c3c;
+            font-size: 0.78rem;
+            margin-top: 3px;
+        }
+
+        /* ── Submit button ────────────────────────────────────── */
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+            margin-top: 6px;
+        }
+        .btn-submit:hover    { opacity: 0.9; }
+        .btn-submit:active   { transform: scale(0.98); }
+        .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* ── Toast notification ───────────────────────────────── */
+        #toast {
+            display: none;
+            padding: 12px 16px;
+            border-radius: 7px;
+            margin-bottom: 16px;
+            font-size: 0.88rem;
+            font-weight: 500;
+        }
+        #toast.success { background: #d4efdf; color: #1a7a3d; border: 1px solid #a9dfbf; }
+        #toast.error   { background: #fadbd8; color: #922b21; border: 1px solid #f1948a; }
+
+        /* ── Stats bar ────────────────────────────────────────── */
+        .stats-bar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .stat-chip {
+            background: #f0f2f5;
+            border-radius: 6px;
+            padding: 8px 14px;
+            font-size: 0.82rem;
+        }
+        .stat-chip span { color: #3498db; font-weight: 700; font-size: 0.95rem; }
+
+        /* ── Filter bar ───────────────────────────────────────── */
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 14px;
+            align-items: center;
+        }
+        .filter-bar input  { flex: 1; padding: 8px 12px; }
+        .filter-bar select { width: 160px; padding: 8px 10px; }
+
+        /* ── Table ────────────────────────────────────────────── */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th {
+            background: #2c3e50;
+            color: white;
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        td { padding: 10px 14px; border-bottom: 1px solid #f0f2f5; }
+        tr:hover td { background: #f9fafb; }
+        .empty-row td { text-align: center; color: #aaa; padding: 30px; }
+
+        /* ── Dept badge ───────────────────────────────────────── */
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+        .badge-HR          { background: #d6eaf8; color: #1a5276; }
+        .badge-Engineering { background: #d4efdf; color: #1e8449; }
+        .badge-Finance     { background: #fef9e7; color: #9a7d0a; }
+        .badge-Marketing   { background: #f9ebea; color: #922b21; }
+        .badge-Operations  { background: #f4ecf7; color: #6c3483; }
+
+        /* ── Delete button ────────────────────────────────────── */
+        .btn-del {
+            background: #fadbd8;
+            color: #e74c3c;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .btn-del:hover { background: #f1948a; color: white; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Employee Management System</h1>
+        <p>Register new employees and manage your workforce — Lesson 7 Final Project</p>
+    </header>
+
+    <div class="layout">
+
+        <!-- ── Left: Registration Form ─────────────────────── -->
+        <section class="card">
+            <h2>Register New Employee</h2>
+
+            <!-- Feedback toast -->
+            <div id="toast"></div>
+
+            <form id="emp-form" novalidate>
+                <div class="form-group">
+                    <label for="name">Full Name *</label>
+                    <input type="text" id="name" placeholder="e.g. Maria Santos" autocomplete="off">
+                    <p class="field-error" id="err-name"></p>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address *</label>
+                    <input type="email" id="email" placeholder="e.g. maria@company.com">
+                    <p class="field-error" id="err-email"></p>
+                </div>
+
+                <div class="form-group">
+                    <label for="department">Department *</label>
+                    <select id="department">
+                        <option value="">— Select Department —</option>
+                        <option>HR</option>
+                        <option>Engineering</option>
+                        <option>Finance</option>
+                        <option>Marketing</option>
+                        <option>Operations</option>
+                    </select>
+                    <p class="field-error" id="err-department"></p>
+                </div>
+
+                <div class="form-group">
+                    <label for="salary">Monthly Salary (₱) *</label>
+                    <input type="number" id="salary" placeholder="e.g. 45000" min="1" step="0.01">
+                    <p class="field-error" id="err-salary"></p>
+                </div>
+
+                <div class="form-group">
+                    <label for="hire_date">Hire Date *</label>
+                    <input type="date" id="hire_date">
+                    <p class="field-error" id="err-hire_date"></p>
+                </div>
+
+                <button type="submit" class="btn-submit" id="submit-btn">
+                    Register Employee
+                </button>
+            </form>
+        </section>
+
+        <!-- ── Right: Employee Table ────────────────────────── -->
+        <section class="card">
+            <h2>Registered Employees</h2>
+
+            <!-- Live stats -->
+            <div class="stats-bar" id="stats-bar">
+                <div class="stat-chip">Total: <span id="stat-total">0</span></div>
+                <div class="stat-chip">Avg Salary: <span id="stat-avg">—</span></div>
+                <div class="stat-chip">Max Salary: <span id="stat-max">—</span></div>
+            </div>
+
+            <!-- Filter / search -->
+            <div class="filter-bar">
+                <input type="text" id="search-input" placeholder="Search by name or email..." oninput="renderTable()">
+                <select id="filter-dept" onchange="renderTable()">
+                    <option value="">All Departments</option>
+                    <option>HR</option>
+                    <option>Engineering</option>
+                    <option>Finance</option>
+                    <option>Marketing</option>
+                    <option>Operations</option>
+                </select>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Department</th>
+                            <th>Salary</th>
+                            <th>Hire Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="emp-tbody">
+                        <tr class="empty-row"><td colspan="7">No employees registered yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // ── Local cache of all employees ──────────────────────────────────────
+        let allEmployees = [];
+
+        // ── Helpers ───────────────────────────────────────────────────────────
+        function money(n)  { return '₱' + Number(n).toLocaleString('en-PH', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+        function setErr(field, msg) {
+            document.getElementById('err-' + field).textContent = msg;
+            const el = document.getElementById(field);
+            if (msg) el.classList.add('invalid'); else el.classList.remove('invalid');
+        }
+        function clearErrors() {
+            ['name','email','department','salary','hire_date'].forEach(f => setErr(f, ''));
+        }
+
+        // ── Show toast notification ───────────────────────────────────────────
+        function showToast(msg, type = 'success') {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className   = type;
+            t.style.display = 'block';
+            setTimeout(() => { t.style.display = 'none'; }, 4000);
+        }
+
+        // ── Render employee table (with filter) ──────────────────────────────
+        function renderTable() {
+            const query    = document.getElementById('search-input').value.toLowerCase();
+            const deptFilt = document.getElementById('filter-dept').value;
+
+            const filtered = allEmployees.filter(e => {
+                const matchSearch = !query ||
+                    e.name.toLowerCase().includes(query) ||
+                    e.email.toLowerCase().includes(query);
+                const matchDept = !deptFilt || e.department === deptFilt;
+                return matchSearch && matchDept;
+            });
+
+            const tbody = document.getElementById('emp-tbody');
+            if (!filtered.length) {
+                tbody.innerHTML = '<tr class="empty-row"><td colspan="7">No employees match the filter.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(e => `
+                <tr>
+                    <td><strong>EMP-${String(e.id).padStart(4,'0')}</strong></td>
+                    <td>${e.name}</td>
+                    <td>${e.email}</td>
+                    <td><span class="badge badge-${e.department}">${e.department}</span></td>
+                    <td>${money(e.salary)}</td>
+                    <td>${e.hire_date}</td>
+                    <td><button class="btn-del" onclick="deleteEmployee(${e.id})">Delete</button></td>
+                </tr>
+            `).join('');
+        }
+
+        // ── Update stats bar ──────────────────────────────────────────────────
+        function updateStats() {
+            document.getElementById('stat-total').textContent = allEmployees.length;
+            if (!allEmployees.length) {
+                document.getElementById('stat-avg').textContent = '—';
+                document.getElementById('stat-max').textContent = '—';
+                return;
+            }
+            const salaries = allEmployees.map(e => e.salary);
+            const avg = salaries.reduce((a,b) => a+b, 0) / salaries.length;
+            document.getElementById('stat-avg').textContent = money(avg);
+            document.getElementById('stat-max').textContent = money(Math.max(...salaries));
+        }
+
+        // ── Load all employees from API ───────────────────────────────────────
+        async function loadEmployees() {
+            const res  = await fetch('/api/employees');
+            const data = await res.json();
+            allEmployees = data.employees;
+            renderTable();
+            updateStats();
+        }
+
+        // ── Submit form → POST /api/employees ────────────────────────────────
+        document.getElementById('emp-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            clearErrors();
+
+            const payload = {
+                name:       document.getElementById('name').value,
+                email:      document.getElementById('email').value,
+                department: document.getElementById('department').value,
+                salary:     parseFloat(document.getElementById('salary').value),
+                hire_date:  document.getElementById('hire_date').value,
+            };
+
+            const btn = document.getElementById('submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'Registering...';
+
+            try {
+                const res  = await fetch('/api/employees', {
+                    method:  'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body:    JSON.stringify(payload),
+                });
+                const data = await res.json();
+
+                if (res.status === 201) {
+                    // Success
+                    showToast(`✓ ${data.employee.name} registered successfully!`, 'success');
+                    document.getElementById('emp-form').reset();
+                    allEmployees.push(data.employee);
+                    renderTable();
+                    updateStats();
+                } else if (data.errors) {
+                    // Validation errors from backend
+                    Object.entries(data.errors).forEach(([field, msg]) => setErr(field, msg));
+                    showToast('Please fix the errors below.', 'error');
+                } else {
+                    showToast(data.error || 'An error occurred.', 'error');
+                }
+            } catch (err) {
+                showToast('Network error. Is the server running?', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Register Employee';
+            }
+        });
+
+        // ── Delete employee ───────────────────────────────────────────────────
+        async function deleteEmployee(id) {
+            if (!confirm(`Delete employee EMP-${String(id).padStart(4,'0')}?`)) return;
+            const res  = await fetch(`/api/employees/${id}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (res.ok) {
+                allEmployees = allEmployees.filter(e => e.id !== id);
+                renderTable();
+                updateStats();
+                showToast(data.message, 'success');
+            } else {
+                showToast(data.error || 'Delete failed.', 'error');
+            }
+        }
+
+        // ── Initial load ──────────────────────────────────────────────────────
+        loadEmployees();
+    </script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Grade Tracker</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        h1 { text-align: center; color: #a78bfa; font-size: 1.8rem; margin-bottom: 0.25rem; }
+        .subtitle { text-align: center; color: #94a3b8; margin-bottom: 2rem; font-size: 0.9rem; }
+        .container { max-width: 760px; margin: 0 auto; }
+        .card {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #334155;
+        }
+        .card h2 { font-size: 1rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1.2rem; }
+        .form-group { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1rem; }
+        label { font-size: 0.85rem; color: #94a3b8; }
+        input {
+            padding: 0.6rem 0.9rem;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: #f1f5f9;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input:focus { border-color: #a78bfa; }
+        .subjects-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 0.5rem; align-items: center; margin-bottom: 0.8rem; }
+        .subjects-grid .header { font-size: 0.78rem; color: #64748b; text-transform: uppercase; padding-bottom: 0.3rem; }
+        button.primary {
+            width: 100%;
+            padding: 0.85rem;
+            background: #7c3aed;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button.primary:hover { background: #6d28d9; }
+        .result-card { display: none; }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.2rem;
+        }
+        .stat-box {
+            text-align: center;
+            background: #0f172a;
+            border-radius: 10px;
+            padding: 0.9rem 0.5rem;
+            border: 1px solid #334155;
+        }
+        .stat-box .stat-label { font-size: 0.72rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.06em; }
+        .stat-box .stat-value { font-size: 1.5rem; font-weight: 800; margin-top: 0.2rem; }
+        .pass  { color: #4ade80; }
+        .fail  { color: #f87171; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th { text-align: left; padding: 0.5rem 0.75rem; font-size: 0.75rem; text-transform: uppercase; color: #64748b; border-bottom: 1px solid #334155; }
+        td { padding: 0.55rem 0.75rem; border-bottom: 1px solid #1e293b; }
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .badge-pass { background: rgba(74,222,128,.15); color: #4ade80; }
+        .badge-fail { background: rgba(248,113,113,.15); color: #f87171; }
+        .high-mark { background: rgba(251,191,36,.12); }
+        .low-mark  { background: rgba(248,113,113,.12); }
+        .error-box { color: #f87171; background: #450a0a; padding: 0.8rem 1rem; border-radius: 8px; margin-top: 0.5rem; font-size: 0.9rem; }
+        .highlight-info { font-size: 0.78rem; color: #64748b; margin-top: 0.5rem; }
+        .highlight-info span { color: #fbbf24; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Student Grade Tracker</h1>
+        <p class="subtitle">Enter subject scores to compute GPA and letter grades</p>
+
+        <div class="card">
+            <h2>Student Information</h2>
+            <div class="form-group">
+                <label>Student Name</label>
+                <input type="text" id="studentName" placeholder="e.g. Juan dela Cruz" required>
+            </div>
+
+            <h2 style="margin-bottom: 0.8rem;">Subjects</h2>
+            <div class="subjects-grid" style="padding: 0 0 0.4rem;">
+                <div class="header">Subject Name</div>
+                <div class="header">Score (0–100)</div>
+            </div>
+            <div id="subjectRows"></div>
+
+            <button type="button" class="primary" id="computeBtn">Compute Grades</button>
+            <div id="errorBox" class="error-box" style="display:none;"></div>
+        </div>
+
+        <div class="card result-card" id="resultCard">
+            <h2>Results</h2>
+            <div class="summary-grid">
+                <div class="stat-box">
+                    <div class="stat-label">Average</div>
+                    <div class="stat-value" id="resAvg" style="color:#a78bfa;"></div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Grade</div>
+                    <div class="stat-value" id="resGrade" style="color:#38bdf8;"></div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">GPA</div>
+                    <div class="stat-value" id="resGpa" style="color:#fb923c;"></div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Status</div>
+                    <div class="stat-value" id="resStatus"></div>
+                </div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Score</th>
+                        <th>Grade</th>
+                        <th>GPA</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="subjectTable"></tbody>
+            </table>
+            <div class="highlight-info" id="highlightInfo"></div>
+        </div>
+    </div>
+
+    <script>
+        // ── Build 6 subject row inputs ──
+        const rowContainer = document.getElementById('subjectRows');
+        for (let i = 1; i <= 6; i++) {
+            rowContainer.innerHTML += `
+                <div class="subjects-grid" id="row${i}">
+                    <input type="text"   id="subjectName${i}" placeholder="Subject ${i}">
+                    <input type="number" id="subjectScore${i}" placeholder="Score" min="0" max="100">
+                </div>`;
+        }
+
+        document.getElementById('computeBtn').addEventListener('click', async () => {
+            const errorBox = document.getElementById('errorBox');
+            errorBox.style.display = 'none';
+
+            // TODO Step 1: Read student name
+            const studentName = '';  // TODO: get value from #studentName
+
+            // TODO Step 2: Build subjects array
+            // Loop i from 1 to 6; for each row where both name and score are filled:
+            //   push { name: ..., score: parseFloat(score) } to subjects[]
+            // Hint: const name  = document.getElementById(`subjectName${i}`).value.trim()
+            //       const score = document.getElementById(`subjectScore${i}`).value
+            const subjects = [];  // TODO: fill this
+
+            // TODO Step 3: POST to /api/grades
+            // Hint: send { student_name: studentName, subjects }
+
+            // TODO Step 4: Handle error responses
+            // If !res.ok → show data.error (or first item of data.errors) in errorBox and return
+
+            // TODO Step 5: Show result card
+            // Set:
+            //   resAvg    ← data.average
+            //   resGrade  ← data.letter_grade
+            //   resGpa    ← data.gpa
+            //   resStatus ← data.status  (add .pass or .fail class)
+            //
+            // Build subject table rows:
+            //   For each subject in data.subject_results:
+            //     - Add a <tr> with cells: name, score, grade, gpa, pass/fail badge
+            //     - If subject.name === data.highest_subject.name → add class 'high-mark'
+            //     - If subject.name === data.lowest_subject.name  → add class 'low-mark'
+            //
+            // Show #highlightInfo:
+            //   "⭐ Highest: [name] ([score])  |  ⚠ Lowest: [name] ([score])"
+
+            alert('TODO: implement fetch and result rendering');
+        });
+    </script>
+</body>
+</html>

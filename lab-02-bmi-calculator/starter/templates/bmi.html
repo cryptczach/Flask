@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 2 — BMI Calculator</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', sans-serif; background: #f0f4f8;
+            display: flex; justify-content: center; padding: 40px 20px;
+        }
+        .card {
+            background: white; border-radius: 12px; padding: 36px;
+            max-width: 440px; width: 100%;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        h1 { color: #2c3e50; margin-bottom: 4px; }
+        .formula { color: #7f8c8d; font-size: 0.85rem; margin-bottom: 24px; font-style: italic; }
+        label { display: block; font-weight: 600; font-size: 0.88rem; color: #555; margin-bottom: 5px; }
+        input {
+            width: 100%; padding: 11px 14px; border: 1.5px solid #dce1e7;
+            border-radius: 7px; font-size: 0.95rem; margin-bottom: 16px;
+        }
+        input:focus { outline: none; border-color: #3498db; }
+        .btn {
+            width: 100%; padding: 13px; background: #3498db; color: white;
+            border: none; border-radius: 7px; font-size: 1rem; font-weight: 700; cursor: pointer;
+        }
+        .btn:hover { background: #2980b9; }
+        .result-card {
+            display: none; margin-top: 24px; padding: 20px; border-radius: 10px;
+            text-align: center; border: 2px solid;
+        }
+        .result-card .bmi-value { font-size: 3rem; font-weight: 900; }
+        .result-card .category  { font-size: 1.2rem; font-weight: 700; margin: 6px 0; }
+        .result-card .advice    { font-size: 0.88rem; color: #555; margin-top: 8px; }
+        .bmi-bar {
+            margin-top: 16px; height: 12px; background: linear-gradient(to right, #3498db, #2ecc71, #f39c12, #e74c3c);
+            border-radius: 6px; position: relative;
+        }
+        .bmi-marker {
+            position: absolute; top: -4px; width: 20px; height: 20px;
+            background: #2c3e50; border-radius: 50%; transform: translateX(-50%);
+            border: 2px solid white;
+        }
+        .bmi-labels { display: flex; justify-content: space-between; font-size: 0.72rem; color: #aaa; margin-top: 4px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>BMI Calculator</h1>
+        <p class="formula">Formula: BMI = weight (kg) ÷ height (m)²</p>
+
+        <label>Weight (kg)</label>
+        <input type="number" id="weight" placeholder="e.g. 70" min="1">
+
+        <label>Height (cm)</label>
+        <input type="number" id="height" placeholder="e.g. 175" min="1">
+
+        <button class="btn" onclick="checkBMI()">Calculate BMI</button>
+
+        <!-- Result area — shown after calculation -->
+        <div class="result-card" id="result-card">
+            <div class="bmi-value" id="bmi-value">—</div>
+            <div class="category"  id="bmi-category">—</div>
+            <p class="advice"      id="bmi-advice">—</p>
+
+            <!-- Visual bar -->
+            <div class="bmi-bar">
+                <div class="bmi-marker" id="bmi-marker" style="left: 0%"></div>
+            </div>
+            <div class="bmi-labels">
+                <span>10</span><span>18.5</span><span>25</span><span>30</span><span>40+</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const COLORS = {
+            'Underweight':   { bg: '#ebf5fb', border: '#3498db', text: '#1a5276' },
+            'Normal weight': { bg: '#eafaf1', border: '#2ecc71', text: '#1e8449' },
+            'Overweight':    { bg: '#fef9e7', border: '#f39c12', text: '#9a7d0a' },
+            'Obese':         { bg: '#fdedec', border: '#e74c3c', text: '#922b21' },
+        };
+
+        async function checkBMI() {
+            const weight_kg = parseFloat(document.getElementById('weight').value);
+            const height_cm = parseFloat(document.getElementById('height').value);
+
+            /**
+             * TODO: Implement this function.
+             *
+             * Steps:
+             *   1. Check that weight_kg and height_cm are valid positive numbers
+             *      - Use isNaN() and check > 0
+             *   2. Send POST to '/api/bmi' with JSON body: { weight_kg, height_cm }
+             *   3. Parse the response JSON
+             *   4. If success:
+             *      - Show the result card (result-card.style.display = 'block')
+             *      - Set bmi-value, bmi-category, bmi-advice text
+             *      - Apply color from COLORS[data.category]
+             *      - Position the bmi-marker on the bar:
+             *          BMI range on bar = 10 to 40 (30 units wide)
+             *          leftPct = Math.min(((data.bmi - 10) / 30) * 100, 100)
+             *   5. If error: alert(data.error)
+             */
+
+            alert('TODO: implement checkBMI() in bmi.html');
+        }
+    </script>
+</body>
+</html>

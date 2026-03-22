@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}{{ employee.name }} — Profile{% endblock %}
+
+{% block content %}
+<h1>Employee Profile</h1>
+
+<div class="card">
+    <h2>{{ employee.name }}</h2>
+    <p><strong>ID:</strong> {{ employee.id }}</p>
+    <p><strong>Department:</strong>
+        <span class="badge badge-{{ employee.department | lower }}">
+            {{ employee.department }}
+        </span>
+    </p>
+    <p><strong>Salary:</strong> ₱{{ "{:,.2f}".format(employee.salary) }}</p>
+
+    <!-- Conditional: show salary band -->
+    <p><strong>Salary Band:</strong>
+        {% if employee.salary >= 60000 %}
+            <span style="color: green; font-weight: bold;">Senior</span>
+        {% elif employee.salary >= 45000 %}
+            <span style="color: orange; font-weight: bold;">Mid-level</span>
+        {% else %}
+            <span style="color: gray; font-weight: bold;">Junior</span>
+        {% endif %}
+    </p>
+</div>
+
+<a href="/employees" class="btn">← Back to All Employees</a>
+{% endblock %}

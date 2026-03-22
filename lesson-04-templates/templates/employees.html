@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}All Employees{% endblock %}
+
+{% block content %}
+<h1>All Employees</h1>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Department</th>
+                <th>Salary</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for emp in employees %}
+            <tr>
+                <td>{{ emp.id }}</td>
+                <td>{{ emp.name }}</td>
+                <td>
+                    <span class="badge badge-{{ emp.department | lower }}">
+                        {{ emp.department }}
+                    </span>
+                </td>
+                <td>₱{{ "{:,.2f}".format(emp.salary) }}</td>
+                <td><a href="/profile/{{ emp.id }}" class="btn">View</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

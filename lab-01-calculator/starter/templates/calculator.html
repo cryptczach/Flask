@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 1 — Calculator API</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #1a1a2e;
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; padding: 20px;
+        }
+        .calc {
+            background: #16213e;
+            border-radius: 16px;
+            padding: 32px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+            color: #e0e0e0;
+        }
+        h1 { font-size: 1.2rem; color: #e94560; margin-bottom: 6px; }
+        .tag { font-size: 0.78rem; color: #888; margin-bottom: 24px; }
+        .row { display: flex; gap: 10px; margin-bottom: 14px; }
+        input[type="number"] {
+            flex: 1; padding: 12px; background: #0f3460; border: 1px solid #1a4a7a;
+            color: white; border-radius: 8px; font-size: 1rem; text-align: center;
+        }
+        input[type="number"]:focus { outline: none; border-color: #e94560; }
+        .ops { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+        .op-btn {
+            padding: 12px; background: #0f3460; border: 2px solid transparent;
+            color: #e0e0e0; border-radius: 8px; font-size: 1.2rem; cursor: pointer;
+            transition: all 0.15s;
+        }
+        .op-btn:hover    { background: #1a4a7a; }
+        .op-btn.selected { border-color: #e94560; background: #1a1a2e; color: #e94560; }
+        .btn-calc {
+            width: 100%; padding: 14px; background: #e94560; color: white;
+            border: none; border-radius: 8px; font-size: 1rem; font-weight: 700;
+            cursor: pointer; transition: opacity 0.2s;
+        }
+        .btn-calc:hover { opacity: 0.85; }
+        .result {
+            margin-top: 20px; padding: 16px; background: #0f3460;
+            border-radius: 8px; text-align: center; min-height: 56px;
+        }
+        .result .expression { font-size: 0.85rem; color: #aaa; margin-bottom: 6px; }
+        .result .answer { font-size: 1.8rem; font-weight: 700; color: #e94560; }
+        .result .error-msg { color: #f39c12; font-size: 0.9rem; }
+        .hint { font-size: 0.75rem; color: #666; margin-top: 16px; }
+    </style>
+</head>
+<body>
+    <div class="calc">
+        <h1>Calculator API</h1>
+        <p class="tag">Lab 1 — Data processed by Flask backend</p>
+
+        <!-- Number inputs -->
+        <div class="row">
+            <input type="number" id="num1" placeholder="Number 1" value="10">
+            <input type="number" id="num2" placeholder="Number 2" value="5">
+        </div>
+
+        <!-- Operation selector -->
+        <div class="ops">
+            <button class="op-btn selected" data-op="add"      onclick="selectOp(this)">+</button>
+            <button class="op-btn"          data-op="subtract" onclick="selectOp(this)">−</button>
+            <button class="op-btn"          data-op="multiply" onclick="selectOp(this)">×</button>
+            <button class="op-btn"          data-op="divide"   onclick="selectOp(this)">÷</button>
+        </div>
+
+        <button class="btn-calc" onclick="calculate()">Calculate</button>
+
+        <div class="result" id="result">
+            <p style="color:#555">Click Calculate to see the result</p>
+        </div>
+
+        <p class="hint">Note: This sends a POST request to /api/calculate on the Flask server.</p>
+    </div>
+
+    <script>
+        let selectedOp = 'add';
+
+        function selectOp(btn) {
+            document.querySelectorAll('.op-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            selectedOp = btn.dataset.op;
+        }
+
+        async function calculate() {
+            const num1 = parseFloat(document.getElementById('num1').value);
+            const num2 = parseFloat(document.getElementById('num2').value);
+            const resultDiv = document.getElementById('result');
+
+            /**
+             * TODO: Implement this function.
+             *
+             * Steps:
+             *   1. Validate that num1 and num2 are valid numbers (use isNaN)
+             *   2. Send a POST request to '/api/calculate' with JSON body:
+             *        { "num1": num1, "num2": num2, "operation": selectedOp }
+             *   3. Parse the JSON response
+             *   4. If successful, display data.expression and data.result
+             *   5. If error, display data.error in red/warning color
+             *
+             * Hint — fetch POST with JSON:
+             *   const res  = await fetch('/api/calculate', {
+             *       method: 'POST',
+             *       headers: { 'Content-Type': 'application/json' },
+             *       body: JSON.stringify({ num1, num2, operation: selectedOp })
+             *   });
+             *   const data = await res.json();
+             */
+
+            resultDiv.innerHTML = '<p style="color:#888">TODO: implement calculate() in calculator.html</p>';
+        }
+    </script>
+</body>
+</html>
